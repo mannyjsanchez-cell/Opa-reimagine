@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  opa-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./outputs:/app/outputs
+      - ./models:/app/models
+    environment:
+      - PYTHONPATH=/app/src
+    command: python -m opa.api.main
+
+  opa-studio:
+    build: .
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app/src
+    command: python -m opa.studio
