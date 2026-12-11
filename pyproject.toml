@@ -1,0 +1,10 @@
+[project]
+name = "opa-reimagine"
+version = "0.1.0"
+description = "Commercial-grade open-source AI video generation engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
