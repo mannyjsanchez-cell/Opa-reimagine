@@ -28,12 +28,13 @@ class OpaEngine:
             }
 
     def _init_backends(self):
-        # Pluggable backends
         from .backends.wan import WanBackend
         from .backends.comfy import ComfyBackend
+        from .backends.ltx import LTXBackend
         self.backends["wan2.2"] = WanBackend(self.config)
         self.backends["comfy"] = ComfyBackend(self.config)
-        # Add more: ltx, hunyuan, etc.
+        self.backends["ltx"] = LTXBackend(self.config)
+        logger.info(f"Loaded backends: {list(self.backends.keys())}")
 
     def generate(
         self,
@@ -52,10 +53,10 @@ class OpaEngine:
         model = model or self.config.get("default_model", "wan2.2")
         backend = self.backends.get(model)
         if not backend:
-            raise ValueError(f"Unknown model backend: {model}")
+            raise ValueError(f"Unknown model backend: {model}. Available: {list(self.backends.keys())}")
 
         # Apply preset if provided
-        if preset:
+        if preset and preset != "none":
             prompt = self._apply_preset(prompt, preset)
 
         logger.info(f"Generating {mode} with {model}: {prompt[:100]}...")
@@ -78,16 +79,18 @@ class OpaEngine:
             "status": "completed",
             "video_path": str(video_path),
             "model": model,
-            "prompt": prompt
+            "prompt": prompt,
+            "mode": mode
         }
 
     def _apply_preset(self, prompt: str, preset: str) -> str:
-        # Load from presets/ folder (Higgsfield-style camera/style presets)
         preset_file = Path(self.config.get("presets_dir", "presets")) / f"{preset}.yaml"
         if preset_file.exists():
             with open(preset_file) as f:
                 data = yaml.safe_load(f)
-                return f"{prompt}. {data.get('prompt_suffix', '')}"
+                suffix = data.get("prompt_suffix", "")
+                return f"{prompt}. {suffix}".strip()
+        logger.warning(f"Preset {preset} not found")
         return prompt
 
     def _add_voice(self, video_path: str, text: str, voice_id: str) -> str:
