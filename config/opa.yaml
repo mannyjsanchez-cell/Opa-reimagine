@@ -3,7 +3,10 @@ output_dir: ./outputs
 presets_dir: ./presets
 comfy_url: http://127.0.0.1:8188
 wan_model_path: models/wan2.2
+ltx_model_path: models/ltx2.5
+device: cuda
 
 # Commercial defaults
 max_duration: 15
 supported_resolutions: ["480p", "720p", "1080p"]
+log_level: INFO
