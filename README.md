@@ -22,19 +22,48 @@ Built to give creators and teams the power of platforms like Higgsfield without 
 git clone https://github.com/mannyjsanchez-cell/Opa-reimagine.git
 cd Opa-reimagine
 pip install -r requirements.txt
-# Optional: docker compose up
+# Or: pip install -e .
+
+# Download models (see below)
+python scripts/download_models.py  # optional helper
+
+# Run API
 python -m opa.api.main
-# Or launch studio: python -m opa.studio
+# Studio UI
+python -m opa.studio
+
+# Docker
+docker compose up
 ```
 
-Open http://localhost:8000 for API docs, or http://localhost:7860 for the Studio.
+Open http://localhost:8000/docs for API, http://localhost:7860 for Studio.
+
+## Model Setup (Commercial Production)
+
+1. **Wan 2.2** (recommended Apache 2.0):
+   - Download from https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B or A14B
+   - Place in `models/wan2.2/`
+   - Integrate official inference or Diffusers pipeline in `src/opa/backends/wan.py`
+
+2. **LTX-2.5** (native audio):
+   - Follow Lightricks license (free < $10M revenue)
+   - Hugging Face: LTX-Video / LTX-2.5
+
+3. **Lip-sync**:
+   - Clone MuseTalk: `git clone https://github.com/TMElyralab/MuseTalk third_party/MuseTalk`
+   - Install its deps and point `voice/pipeline.py` to it.
+
+4. **ComfyUI** (optional advanced workflows):
+   - Run ComfyUI separately, set `comfy_url` in config.
+
+Config lives in `config/opa.yaml`. Presets in `presets/`.
 
 ## Architecture
 
 ```
 User / API / Studio
         ↓
-   Opa Engine (orchestration, presets, voice)
+   Opa Engine (orchestration, presets, voice, routing)
         ↓
  Model Adapters (Wan, LTX, ComfyUI, etc.)
         ↓
@@ -50,6 +79,13 @@ User / API / Studio
 | MuseTalk    | Real-time lip sync        | MIT         | Voice integration      |
 | edge-tts    | Neural TTS voices         | Free        | 100+ voices            |
 
+## Production Deployment
+
+- Use Docker + GPU hosts (RunPod, Modal, AWS, etc.)
+- Add Celery + Redis for job queues (stub in requirements)
+- Auth: extend API with API keys / OAuth
+- Monitoring: integrate Prometheus or simple logging
+
 ## Roadmap
 
 - [x] Core engine & API
@@ -59,6 +95,8 @@ User / API / Studio
 - [ ] Character consistency training
 - [ ] Cloud deployment templates (Modal, RunPod)
 - [ ] Advanced editing (region, relight, upscale)
+- [ ] Real Diffusers/Wan inference integration
+- [ ] Multi-shot chaining
 
 ## License
 
